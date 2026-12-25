@@ -3,7 +3,7 @@
 ## Basic Info
 
 - **Project Name:** `Tungsten`
-- **Slug (suggested):** `tungsten`
+- **Slug (suggested):** `tungsten-opt`
 - **Summary (short description):**
   `Cuts server MSPT in half for Minecraft 26.4.1+ — optimizes Brain AI, Hoppers, Minecarts & dense collisions with native Sodium UI.`
 - **License:** `MIT`
