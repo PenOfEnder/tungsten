@@ -1,0 +1,179 @@
+package com.tungsten.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.tungsten.config.TungstenConfig;
+import com.tungsten.config.TungstenPreset;
+import com.tungsten.metrics.TungstenStats;
+import java.util.Locale;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+
+public final class TungstenCommand {
+	private static final String[] MODULES = {
+		"brain_cache",
+		"brain_throttle",
+		"hopper",
+		"minecart_hopper",
+		"entity_push",
+		"stationary_physics"
+	};
+
+	private TungstenCommand() {
+	}
+
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		LiteralArgumentBuilder<CommandSourceStack> presetNode = Commands.literal("preset");
+		for (TungstenPreset preset : TungstenPreset.values()) {
+			presetNode.then(Commands.literal(preset.id())
+				.executes(ctx -> setPreset(ctx.getSource(), preset)));
+		}
+
+		LiteralArgumentBuilder<CommandSourceStack> toggleNode = Commands.literal("toggle");
+		for (String module : MODULES) {
+			toggleNode.then(Commands.literal(module)
+				.executes(ctx -> toggleModule(ctx.getSource(), module)));
+		}
+
+		dispatcher.register(Commands.literal("tungsten")
+			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+			.then(Commands.literal("status")
+				.executes(ctx -> showStatus(ctx.getSource())))
+			.then(presetNode)
+			.then(toggleNode)
+			.then(Commands.literal("stats")
+				.executes(ctx -> showStats(ctx.getSource()))
+				.then(Commands.literal("reset")
+					.executes(ctx -> resetStats(ctx.getSource()))))
+			.then(Commands.literal("reload")
+				.executes(ctx -> reloadConfig(ctx.getSource())))
+		);
+	}
+
+	private static int showStatus(CommandSourceStack source) {
+		TungstenConfig cfg = TungstenConfig.get();
+		String msg = String.format(
+			Locale.ROOT,
+			"[Tungsten] Preset: %s%n"
+				+ "  brain_cache: %s%n"
+				+ "  brain_throttle: %s (villager=%dt/r%d/confined=%dt@%dt, warden=%dt/r%d, generic=%dt/r%d)%n"
+				+ "  hopper: %s (idleCooldown=%dt)%n"
+				+ "  minecart_hopper: %s (idleInterval=%dt)%n"
+				+ "  entity_push: %s (maxPerTick=%d, stationaryInterval=%dt)%n"
+				+ "  stationary_physics: %s (mobInterval=%dt, minecartInterval=%dt)",
+			cfg.preset.id(),
+			onOff(cfg.optimizeBrainIteration),
+			onOff(cfg.enableBrainThrottling),
+			cfg.villagerBrainInterval, cfg.villagerWakeRadius, cfg.villagerStationaryInterval, cfg.villagerStationaryTicks,
+			cfg.wardenBrainInterval, cfg.wardenWakeRadius,
+			cfg.genericBrainInterval, cfg.genericWakeRadius,
+			onOff(cfg.enableHopperOptimization), cfg.hopperIdleCooldown,
+			onOff(cfg.enableMinecartHopperOptimization), cfg.minecartHopperIdleInterval,
+			onOff(cfg.enableEntityPushOptimization), cfg.maxEntityCollisionsPerTick, cfg.stationaryPushCheckInterval,
+			onOff(cfg.enableStationaryPhysicsOptimization), cfg.stationaryMobPhysicsInterval, cfg.stationaryMinecartPhysicsInterval
+		);
+		source.sendSuccess(() -> Component.literal(msg), false);
+		return 1;
+	}
+
+	private static int setPreset(CommandSourceStack source, TungstenPreset preset) {
+		TungstenConfig cfg = TungstenConfig.get();
+		cfg.applyPreset(preset);
+		cfg.save();
+		source.sendSuccess(() -> Component.literal("[Tungsten] Applied preset '" + preset.id() + "' and saved config/tungsten.json."), true);
+		return showStatus(source);
+	}
+
+	private static int toggleModule(CommandSourceStack source, String module) {
+		TungstenConfig cfg = TungstenConfig.get();
+		boolean newValue;
+		switch (module) {
+			case "brain_cache" -> {
+				cfg.optimizeBrainIteration = !cfg.optimizeBrainIteration;
+				newValue = cfg.optimizeBrainIteration;
+			}
+			case "brain_throttle" -> {
+				cfg.enableBrainThrottling = !cfg.enableBrainThrottling;
+				newValue = cfg.enableBrainThrottling;
+			}
+			case "hopper" -> {
+				cfg.enableHopperOptimization = !cfg.enableHopperOptimization;
+				newValue = cfg.enableHopperOptimization;
+			}
+			case "minecart_hopper" -> {
+				cfg.enableMinecartHopperOptimization = !cfg.enableMinecartHopperOptimization;
+				newValue = cfg.enableMinecartHopperOptimization;
+			}
+			case "entity_push" -> {
+				cfg.enableEntityPushOptimization = !cfg.enableEntityPushOptimization;
+				newValue = cfg.enableEntityPushOptimization;
+			}
+			case "stationary_physics" -> {
+				cfg.enableStationaryPhysicsOptimization = !cfg.enableStationaryPhysicsOptimization;
+				newValue = cfg.enableStationaryPhysicsOptimization;
+			}
+			default -> {
+				source.sendFailure(Component.literal("[Tungsten] Unknown module '" + module + "'."));
+				return 0;
+			}
+		}
+		cfg.save();
+		source.sendSuccess(() -> Component.literal("[Tungsten] Module '" + module + "' is now " + onOff(newValue) + "."), true);
+		return 1;
+	}
+
+	private static int showStats(CommandSourceStack source) {
+		double seconds = TungstenStats.elapsedMillis() / 1000.0D;
+		long brainSkipped = TungstenStats.BRAIN_IDLE_TICKS_SKIPPED.sum();
+		long brainCached = TungstenStats.BRAIN_CACHED_ITERATIONS.sum();
+		long villagerConfined = TungstenStats.VILLAGER_CONFINED_TICKS_SKIPPED.sum();
+		long hopperSleeps = TungstenStats.HOPPER_IDLE_SLEEPS.sum();
+		long hopperWakes = TungstenStats.HOPPER_INSTANT_WAKES.sum();
+		long cartSkipped = TungstenStats.MINECART_SCANS_SKIPPED.sum();
+		long pushSkipped = TungstenStats.ENTITY_PUSH_CHECKS_SKIPPED.sum();
+		long pushCapped = TungstenStats.ENTITY_DO_PUSH_CAPPED.sum();
+		long mobTravelSkipped = TungstenStats.STATIONARY_MOB_TRAVEL_SKIPPED.sum();
+		long cartPhysicsSkipped = TungstenStats.STATIONARY_MINECART_PHYSICS_SKIPPED.sum();
+
+		String msg = String.format(
+			Locale.ROOT,
+			"[Tungsten] Stats (elapsed: %.1fs)%n"
+				+ "  brain_cached_iters: %,d (%,.1f/s)%n"
+				+ "  brain_idle_skipped: %,d (%,.1f/s) | villager_confined: %,d (%,.1f/s)%n"
+				+ "  hopper_idle_sleeps: %,d (%,.1f/s) | instant_wakes: %,d%n"
+				+ "  minecart_scans_skipped: %,d (%,.1f/s)%n"
+				+ "  entity_push_skipped: %,d (%,.1f/s) | doPush_capped: %,d (%,.1f/s)%n"
+				+ "  stationary_mob_travel_skipped: %,d (%,.1f/s) | minecart_physics_skipped: %,d (%,.1f/s)",
+			seconds,
+			brainCached, brainCached / seconds,
+			brainSkipped, brainSkipped / seconds,
+			villagerConfined, villagerConfined / seconds,
+			hopperSleeps, hopperSleeps / seconds, hopperWakes,
+			cartSkipped, cartSkipped / seconds,
+			pushSkipped, pushSkipped / seconds,
+			pushCapped, pushCapped / seconds,
+			mobTravelSkipped, mobTravelSkipped / seconds,
+			cartPhysicsSkipped, cartPhysicsSkipped / seconds
+		);
+		source.sendSuccess(() -> Component.literal(msg), false);
+		return 1;
+	}
+
+	private static int resetStats(CommandSourceStack source) {
+		TungstenStats.reset();
+		source.sendSuccess(() -> Component.literal("[Tungsten] Stats reset."), true);
+		return 1;
+	}
+
+	private static int reloadConfig(CommandSourceStack source) {
+		TungstenConfig cfg = TungstenConfig.load();
+		source.sendSuccess(() -> Component.literal("[Tungsten] Reloaded config/tungsten.json (preset: " + cfg.preset.id() + ")."), true);
+		return showStatus(source);
+	}
+
+	private static String onOff(boolean value) {
+		return value ? "ON" : "OFF";
+	}
+}

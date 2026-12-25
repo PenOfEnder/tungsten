@@ -1,0 +1,18 @@
+{
+	"required": true,
+	"package": "com.tungsten.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BrainMixin",
+		"HopperBlockEntityMixin",
+		"MinecartHopperMixin",
+		"LivingEntityMixin",
+		"OldMinecartBehaviorMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

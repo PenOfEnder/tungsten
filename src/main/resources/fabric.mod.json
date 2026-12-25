@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "tungsten",
+	"version": "${version}",
+	"name": "Tungsten",
+	"description": "High-impact server optimization mod for Minecraft 26.4.1+ — cuts MSPT in half by optimizing Brain AI, Hoppers, Hopper Minecarts, and dense entity collisions, with native Sodium and Mod Menu UI.",
+	"authors": [
+		"Bryan"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/tungsten",
+		"sources": "https://github.com/PenOfEnder/tungsten",
+		"issues": "https://github.com/PenOfEnder/tungsten/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/tungsten/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.tungsten.TungstenMod"
+		],
+		"modmenu": [
+			"com.tungsten.client.TungstenModMenuIntegration"
+		],
+		"sodium:config_api_user": [
+			"com.tungsten.client.TungstenSodiumConfig"
+		]
+	},
+	"mixins": [
+		"tungsten.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": ">=26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"sodium": ">=0.9.4",
+		"modmenu": "*"
+	}
+}
