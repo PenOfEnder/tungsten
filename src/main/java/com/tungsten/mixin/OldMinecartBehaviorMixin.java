@@ -4,6 +4,7 @@ import com.tungsten.config.TungstenConfig;
 import com.tungsten.metrics.TungstenStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.minecart.MinecartBehavior;
 import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
@@ -59,7 +60,7 @@ public abstract class OldMinecartBehaviorMixin extends MinecartBehavior {
 		}
 
 		if (this.tungsten$staticTicks < 20
-			|| this.minecart.isVehicle()
+			|| this.minecart.hasPassenger(entity -> entity instanceof Player)
 			|| this.minecart.isPassenger()
 			|| !this.minecart.onGround()
 			|| this.minecart.isInWater()

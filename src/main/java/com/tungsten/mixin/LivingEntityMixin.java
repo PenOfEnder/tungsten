@@ -38,6 +38,12 @@ public abstract class LivingEntityMixin {
 	@Unique
 	private int tungsten$stillTicks = 0;
 
+	@Unique
+	private long tungsten$pushPlayerCheckTick = -100L;
+
+	@Unique
+	private boolean tungsten$pushPlayerNear = true;
+
 	@Inject(method = "travelInAir", at = @At("HEAD"), cancellable = true)
 	private void tungsten$skipStationaryTravel(Vec3 travelVector, CallbackInfo ci) {
 		TungstenConfig cfg = TungstenConfig.get();
@@ -109,12 +115,31 @@ public abstract class LivingEntityMixin {
 		if (self.level().isClientSide() || self instanceof Player || self.isVehicle() || self.hurtTime > 0) {
 			return;
 		}
-		if (this.tungsten$lastPushCount < 16 && self.getDeltaMovement().lengthSqr() < 1.0E-5D) {
-			if (((self.level().getGameTime() + self.getId()) % cfg.stationaryPushCheckInterval) != 0L) {
-				TungstenStats.ENTITY_PUSH_CHECKS_SKIPPED.increment();
-				ci.cancel();
-			}
+		long gameTime = self.level().getGameTime();
+		if (((gameTime + self.getId()) % cfg.stationaryPushCheckInterval) == 0L) {
+			return;
 		}
+		Vec3 vel = self.getDeltaMovement();
+		boolean calmOnLand = this.tungsten$lastPushCount < 16 && vel.lengthSqr() < 1.0E-5D;
+		boolean calmInWater = cfg.enableWaterMobPushThrottling
+			&& self.isInWater()
+			&& Math.abs(vel.x) < 0.03D
+			&& Math.abs(vel.z) < 0.03D
+			&& Math.abs(vel.y) < 0.08D
+			&& !this.tungsten$isPushPlayerNearby(self, gameTime, 24);
+		if (calmOnLand || calmInWater) {
+			TungstenStats.ENTITY_PUSH_CHECKS_SKIPPED.increment();
+			ci.cancel();
+		}
+	}
+
+	@Unique
+	private boolean tungsten$isPushPlayerNearby(LivingEntity self, long gameTime, int radius) {
+		if ((gameTime - this.tungsten$pushPlayerCheckTick) >= 10L) {
+			this.tungsten$pushPlayerCheckTick = gameTime;
+			this.tungsten$pushPlayerNear = self.level().hasNearbyAlivePlayer(self.getX(), self.getY(), self.getZ(), radius);
+		}
+		return this.tungsten$pushPlayerNear;
 	}
 
 	@WrapWithCondition(

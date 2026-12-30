@@ -8,8 +8,11 @@ public final class TungstenStats {
 	public static final LongAdder BRAIN_IDLE_TICKS_SKIPPED = new LongAdder();
 	public static final LongAdder BRAIN_CACHED_ITERATIONS = new LongAdder();
 	public static final LongAdder VILLAGER_CONFINED_TICKS_SKIPPED = new LongAdder();
+	public static final LongAdder GOAL_EMPTY_FAST_EXITS = new LongAdder();
+	public static final LongAdder GOAL_AI_TICKS_SKIPPED = new LongAdder();
 	public static final LongAdder HOPPER_IDLE_SLEEPS = new LongAdder();
 	public static final LongAdder HOPPER_INSTANT_WAKES = new LongAdder();
+	public static final LongAdder HOPPER_EMPTY_FAST_CHECKS = new LongAdder();
 	public static final LongAdder MINECART_SCANS_SKIPPED = new LongAdder();
 	public static final LongAdder ENTITY_PUSH_CHECKS_SKIPPED = new LongAdder();
 	public static final LongAdder ENTITY_DO_PUSH_CAPPED = new LongAdder();
@@ -27,8 +30,11 @@ public final class TungstenStats {
 		BRAIN_IDLE_TICKS_SKIPPED.reset();
 		BRAIN_CACHED_ITERATIONS.reset();
 		VILLAGER_CONFINED_TICKS_SKIPPED.reset();
+		GOAL_EMPTY_FAST_EXITS.reset();
+		GOAL_AI_TICKS_SKIPPED.reset();
 		HOPPER_IDLE_SLEEPS.reset();
 		HOPPER_INSTANT_WAKES.reset();
+		HOPPER_EMPTY_FAST_CHECKS.reset();
 		MINECART_SCANS_SKIPPED.reset();
 		ENTITY_PUSH_CHECKS_SKIPPED.reset();
 		ENTITY_DO_PUSH_CAPPED.reset();

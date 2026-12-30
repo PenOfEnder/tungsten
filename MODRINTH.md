@@ -20,7 +20,7 @@
 - **Links:**
   - **Source code:** `https://github.com/PenOfEnder/tungsten`
   - **Issue tracker:** `https://github.com/PenOfEnder/tungsten/issues`
-- **Upload File:** `build/libs/tungsten-1.2.0.jar`
+- **Upload File:** `build/libs/tungsten-1.3.0.jar`
 - **Icon:** `src/main/resources/assets/tungsten/icon.png`
 
 ---

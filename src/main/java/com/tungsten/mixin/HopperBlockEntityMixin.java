@@ -5,8 +5,10 @@ import com.tungsten.config.TungstenConfig;
 import com.tungsten.metrics.TungstenStats;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -23,6 +25,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class HopperBlockEntityMixin implements TungstenHopperAccess {
 	@Shadow
 	private int cooldownTime;
+
+	@Shadow
+	private NonNullList<ItemStack> items;
 
 	@Shadow
 	protected abstract boolean isOnCooldown();
@@ -42,6 +47,21 @@ public abstract class HopperBlockEntityMixin implements TungstenHopperAccess {
 			this.cooldownTime = 0;
 			this.tungsten$idleSleeping = false;
 			TungstenStats.HOPPER_INSTANT_WAKES.increment();
+		}
+	}
+
+	@Inject(method = "inventoryFull", at = @At("HEAD"), cancellable = true)
+	private void tungsten$fastEmptySlotCheck(CallbackInfoReturnable<Boolean> cir) {
+		if (!TungstenConfig.get().optimizeHopperEmptyCheck) {
+			return;
+		}
+		NonNullList<ItemStack> slots = this.items;
+		for (int i = 0, len = slots.size(); i < len; i++) {
+			if (slots.get(i).isEmpty()) {
+				TungstenStats.HOPPER_EMPTY_FAST_CHECKS.increment();
+				cir.setReturnValue(false);
+				return;
+			}
 		}
 	}
 

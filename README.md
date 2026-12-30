@@ -26,6 +26,11 @@ Diseñado para convivir **sin conflictos** con **Sodium**, **Iris**, **C2ME**, *
    - En `LivingEntity.travelInAir()`, evita recalcular fricción/colisión completa en mobs inmóviles sobre suelo sólido (sin input de movimiento, en tierra, sin agua/lava/levitación/caída lenta/slime/miel).
    - En `OldMinecartBehavior.tick()`, espacia la física de vagonetas detenidas **fuera de rieles** sobre suelo sólido; la recolección de ítems en `MinecartHopper` sigue corriendo normalmente.
 
+- **GoalSelector Fast-Path (`goal_cache`, incluido en `vanilla_safe`):** salta `GoalSelector` vacíos (mobs que solo usan `Brain` como aldeanos y wardens) y cachea las metas activas en un arreglo plano.
+- **Throttling de IA clásica (`goal_throttle`):** espacia evaluaciones `GoalSelector` en mobs calmados y lejanos (ovejas, zombies, caballos, murciélagos, etc.), despertando al instante al recibir daño, tener objetivo, navegar o con jugadores cerca.
+- **Empuje calmado en agua (`water_mob_push`):** espacia `pushEntities()` en mobs calmados flotando en agua (p. ej. mob switches) sin jugadores cerca, manteniendo `maxEntityCramming`.
+- **Fast-check de tolva vacía (`hopper_empty_fast`, incluido en `vanilla_safe`):** bucle indexado en `HopperBlockEntity.inventoryFull()` sin iterador cuando hay algún hueco libre (100% compatible con Tweakeroo/Carpet cuando está llena).
+
 ## Benchmarks reales con Spark (`26.4.1`, ~690–750 entidades)
 
 Medidos en el mismo mundo (92 vagonetas con tolva en granja de lana, 83 wardens, 21–49 aldeanos, 202 mods, perfil `balanced`, G1GC):
@@ -89,7 +94,7 @@ En JVM args para 4 GB de RAM en Java 25:
 ./gradlew build
 ```
 
-Salida: `build/libs/tungsten-1.2.0.jar`.
+Salida: `build/libs/tungsten-1.3.0.jar`.
 
 ## Requisitos
 

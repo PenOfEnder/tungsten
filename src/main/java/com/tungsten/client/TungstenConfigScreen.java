@@ -41,26 +41,31 @@ public class TungstenConfigScreen extends Screen {
 		int colGap = 12;
 		int leftX = centerX - colWidth - colGap / 2;
 		int rightX = centerX + colGap / 2;
-		int startY = 88;
-		int rowStep = 26;
+		int startY = 80;
+		int rowStep = 24;
 
 		addToggle(leftX, startY, colWidth, "tungsten.option.brain_cache", cfg.optimizeBrainIteration,
 			val -> cfg.optimizeBrainIteration = val);
 		addToggle(rightX, startY, colWidth, "tungsten.option.brain_throttle", cfg.enableBrainThrottling,
 			val -> cfg.enableBrainThrottling = val);
 
-		addToggle(leftX, startY + rowStep, colWidth, "tungsten.option.hopper", cfg.enableHopperOptimization,
+		addToggle(leftX, startY + rowStep, colWidth, "tungsten.option.goal_cache", cfg.optimizeGoalSelector,
+			val -> cfg.optimizeGoalSelector = val);
+		addToggle(rightX, startY + rowStep, colWidth, "tungsten.option.goal_throttle", cfg.enableGoalAiThrottling,
+			val -> cfg.enableGoalAiThrottling = val);
+
+		addToggle(leftX, startY + rowStep * 2, colWidth, "tungsten.option.hopper", cfg.enableHopperOptimization,
 			val -> cfg.enableHopperOptimization = val);
-		addToggle(rightX, startY + rowStep, colWidth, "tungsten.option.minecart_hopper", cfg.enableMinecartHopperOptimization,
+		addToggle(rightX, startY + rowStep * 2, colWidth, "tungsten.option.minecart_hopper", cfg.enableMinecartHopperOptimization,
 			val -> cfg.enableMinecartHopperOptimization = val);
 
-		addToggle(leftX, startY + rowStep * 2, colWidth, "tungsten.option.entity_push", cfg.enableEntityPushOptimization,
+		addToggle(leftX, startY + rowStep * 3, colWidth, "tungsten.option.entity_push", cfg.enableEntityPushOptimization,
 			val -> cfg.enableEntityPushOptimization = val);
-		addToggle(rightX, startY + rowStep * 2, colWidth, "tungsten.option.stationary_physics", cfg.enableStationaryPhysicsOptimization,
+		addToggle(rightX, startY + rowStep * 3, colWidth, "tungsten.option.stationary_physics", cfg.enableStationaryPhysicsOptimization,
 			val -> cfg.enableStationaryPhysicsOptimization = val);
 
 		// Footer buttons
-		int bottomY = Math.min(this.height - 32, startY + rowStep * 3 + 22);
+		int bottomY = Math.min(this.height - 28, startY + rowStep * 4 + 16);
 		this.addRenderableWidget(Button.builder(Component.translatable("tungsten.screen.reset"), btn -> {
 			cfg.applyPreset(TungstenPreset.BALANCED);
 			cfg.save();

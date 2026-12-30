@@ -15,9 +15,13 @@ public final class TungstenCommand {
 	private static final String[] MODULES = {
 		"brain_cache",
 		"brain_throttle",
+		"goal_cache",
+		"goal_throttle",
 		"hopper",
+		"hopper_empty_fast",
 		"minecart_hopper",
 		"entity_push",
+		"water_mob_push",
 		"stationary_physics"
 	};
 
@@ -57,11 +61,11 @@ public final class TungstenCommand {
 		String msg = String.format(
 			Locale.ROOT,
 			"[Tungsten] Preset: %s%n"
-				+ "  brain_cache: %s%n"
-				+ "  brain_throttle: %s (villager=%dt/r%d/confined=%dt@%dt, warden=%dt/r%d, generic=%dt/r%d)%n"
-				+ "  hopper: %s (idleCooldown=%dt)%n"
+				+ "  brain_cache: %s | brain_throttle: %s (villager=%dt/r%d/confined=%dt@%dt, warden=%dt/r%d, generic=%dt/r%d)%n"
+				+ "  goal_cache: %s | goal_throttle: %s (interval=%dt, wakeRadius=%d)%n"
+				+ "  hopper: %s (idleCooldown=%dt) | hopper_empty_fast: %s%n"
 				+ "  minecart_hopper: %s (idleInterval=%dt)%n"
-				+ "  entity_push: %s (maxPerTick=%d, stationaryInterval=%dt)%n"
+				+ "  entity_push: %s (maxPerTick=%d, stationaryInterval=%dt) | water_mob_push: %s%n"
 				+ "  stationary_physics: %s (mobInterval=%dt, minecartInterval=%dt)",
 			cfg.preset.id(),
 			onOff(cfg.optimizeBrainIteration),
@@ -69,9 +73,12 @@ public final class TungstenCommand {
 			cfg.villagerBrainInterval, cfg.villagerWakeRadius, cfg.villagerStationaryInterval, cfg.villagerStationaryTicks,
 			cfg.wardenBrainInterval, cfg.wardenWakeRadius,
 			cfg.genericBrainInterval, cfg.genericWakeRadius,
-			onOff(cfg.enableHopperOptimization), cfg.hopperIdleCooldown,
+			onOff(cfg.optimizeGoalSelector),
+			onOff(cfg.enableGoalAiThrottling), cfg.goalAiInterval, cfg.goalAiWakeRadius,
+			onOff(cfg.enableHopperOptimization), cfg.hopperIdleCooldown, onOff(cfg.optimizeHopperEmptyCheck),
 			onOff(cfg.enableMinecartHopperOptimization), cfg.minecartHopperIdleInterval,
 			onOff(cfg.enableEntityPushOptimization), cfg.maxEntityCollisionsPerTick, cfg.stationaryPushCheckInterval,
+			onOff(cfg.enableWaterMobPushThrottling),
 			onOff(cfg.enableStationaryPhysicsOptimization), cfg.stationaryMobPhysicsInterval, cfg.stationaryMinecartPhysicsInterval
 		);
 		source.sendSuccess(() -> Component.literal(msg), false);
@@ -98,9 +105,21 @@ public final class TungstenCommand {
 				cfg.enableBrainThrottling = !cfg.enableBrainThrottling;
 				newValue = cfg.enableBrainThrottling;
 			}
+			case "goal_cache" -> {
+				cfg.optimizeGoalSelector = !cfg.optimizeGoalSelector;
+				newValue = cfg.optimizeGoalSelector;
+			}
+			case "goal_throttle" -> {
+				cfg.enableGoalAiThrottling = !cfg.enableGoalAiThrottling;
+				newValue = cfg.enableGoalAiThrottling;
+			}
 			case "hopper" -> {
 				cfg.enableHopperOptimization = !cfg.enableHopperOptimization;
 				newValue = cfg.enableHopperOptimization;
+			}
+			case "hopper_empty_fast" -> {
+				cfg.optimizeHopperEmptyCheck = !cfg.optimizeHopperEmptyCheck;
+				newValue = cfg.optimizeHopperEmptyCheck;
 			}
 			case "minecart_hopper" -> {
 				cfg.enableMinecartHopperOptimization = !cfg.enableMinecartHopperOptimization;
@@ -109,6 +128,10 @@ public final class TungstenCommand {
 			case "entity_push" -> {
 				cfg.enableEntityPushOptimization = !cfg.enableEntityPushOptimization;
 				newValue = cfg.enableEntityPushOptimization;
+			}
+			case "water_mob_push" -> {
+				cfg.enableWaterMobPushThrottling = !cfg.enableWaterMobPushThrottling;
+				newValue = cfg.enableWaterMobPushThrottling;
 			}
 			case "stationary_physics" -> {
 				cfg.enableStationaryPhysicsOptimization = !cfg.enableStationaryPhysicsOptimization;
@@ -129,8 +152,11 @@ public final class TungstenCommand {
 		long brainSkipped = TungstenStats.BRAIN_IDLE_TICKS_SKIPPED.sum();
 		long brainCached = TungstenStats.BRAIN_CACHED_ITERATIONS.sum();
 		long villagerConfined = TungstenStats.VILLAGER_CONFINED_TICKS_SKIPPED.sum();
+		long goalEmptyExits = TungstenStats.GOAL_EMPTY_FAST_EXITS.sum();
+		long goalSkipped = TungstenStats.GOAL_AI_TICKS_SKIPPED.sum();
 		long hopperSleeps = TungstenStats.HOPPER_IDLE_SLEEPS.sum();
 		long hopperWakes = TungstenStats.HOPPER_INSTANT_WAKES.sum();
+		long hopperEmptyFast = TungstenStats.HOPPER_EMPTY_FAST_CHECKS.sum();
 		long cartSkipped = TungstenStats.MINECART_SCANS_SKIPPED.sum();
 		long pushSkipped = TungstenStats.ENTITY_PUSH_CHECKS_SKIPPED.sum();
 		long pushCapped = TungstenStats.ENTITY_DO_PUSH_CAPPED.sum();
@@ -140,9 +166,9 @@ public final class TungstenCommand {
 		String msg = String.format(
 			Locale.ROOT,
 			"[Tungsten] Stats (elapsed: %.1fs)%n"
-				+ "  brain_cached_iters: %,d (%,.1f/s)%n"
-				+ "  brain_idle_skipped: %,d (%,.1f/s) | villager_confined: %,d (%,.1f/s)%n"
-				+ "  hopper_idle_sleeps: %,d (%,.1f/s) | instant_wakes: %,d%n"
+				+ "  brain_cached_iters: %,d (%,.1f/s) | brain_idle_skipped: %,d (%,.1f/s) | villager_confined: %,d (%,.1f/s)%n"
+				+ "  goal_empty_exits: %,d (%,.1f/s) | goal_ai_skipped: %,d (%,.1f/s)%n"
+				+ "  hopper_idle_sleeps: %,d (%,.1f/s) | instant_wakes: %,d | empty_fast: %,d (%,.1f/s)%n"
 				+ "  minecart_scans_skipped: %,d (%,.1f/s)%n"
 				+ "  entity_push_skipped: %,d (%,.1f/s) | doPush_capped: %,d (%,.1f/s)%n"
 				+ "  stationary_mob_travel_skipped: %,d (%,.1f/s) | minecart_physics_skipped: %,d (%,.1f/s)",
@@ -150,7 +176,10 @@ public final class TungstenCommand {
 			brainCached, brainCached / seconds,
 			brainSkipped, brainSkipped / seconds,
 			villagerConfined, villagerConfined / seconds,
+			goalEmptyExits, goalEmptyExits / seconds,
+			goalSkipped, goalSkipped / seconds,
 			hopperSleeps, hopperSleeps / seconds, hopperWakes,
+			hopperEmptyFast, hopperEmptyFast / seconds,
 			cartSkipped, cartSkipped / seconds,
 			pushSkipped, pushSkipped / seconds,
 			pushCapped, pushCapped / seconds,
