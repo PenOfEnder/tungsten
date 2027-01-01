@@ -29,6 +29,8 @@ public class TungstenConfig {
 	public int wardenWakeRadius = 24;
 	public int genericBrainInterval = 2;
 	public int genericWakeRadius = 24;
+	public int genericStationaryTicks = 60;
+	public int genericStationaryInterval = 6;
 
 	// GoalSelector AI (classic mobs)
 	public boolean optimizeGoalSelector = true;
@@ -46,7 +48,9 @@ public class TungstenConfig {
 	public int minecartHopperIdleInterval = 3;
 
 	// Entity Collisions / Push
+	public boolean optimizeHardEntityCollisions = true;
 	public boolean enableEntityPushOptimization = true;
+	public boolean enableEarlyAbortPushLookup = true;
 	public boolean enableWaterMobPushThrottling = true;
 	public int maxEntityCollisionsPerTick = 8;
 	public int stationaryPushCheckInterval = 2;
@@ -106,6 +110,10 @@ public class TungstenConfig {
 		this.wardenWakeRadius = Math.max(0, this.wardenWakeRadius);
 		this.genericBrainInterval = Math.max(1, this.genericBrainInterval);
 		this.genericWakeRadius = Math.max(0, this.genericWakeRadius);
+		if (this.genericStationaryTicks <= 0) {
+			this.genericStationaryTicks = 60;
+		}
+		this.genericStationaryInterval = Math.max(1, this.genericStationaryInterval);
 		this.goalAiInterval = Math.max(1, this.goalAiInterval);
 		this.goalAiWakeRadius = Math.max(0, this.goalAiWakeRadius);
 		this.hopperIdleCooldown = Math.max(1, this.hopperIdleCooldown);
@@ -130,6 +138,8 @@ public class TungstenConfig {
 				this.wardenWakeRadius = 24;
 				this.genericBrainInterval = 1;
 				this.genericWakeRadius = 24;
+				this.genericStationaryTicks = 60;
+				this.genericStationaryInterval = 1;
 				this.optimizeGoalSelector = true;
 				this.enableGoalAiThrottling = false;
 				this.goalAiInterval = 1;
@@ -139,7 +149,9 @@ public class TungstenConfig {
 				this.hopperIdleCooldown = 1;
 				this.enableMinecartHopperOptimization = false;
 				this.minecartHopperIdleInterval = 1;
+				this.optimizeHardEntityCollisions = true;
 				this.enableEntityPushOptimization = false;
+				this.enableEarlyAbortPushLookup = false;
 				this.enableWaterMobPushThrottling = false;
 				this.maxEntityCollisionsPerTick = 0;
 				this.stationaryPushCheckInterval = 1;
@@ -158,6 +170,8 @@ public class TungstenConfig {
 				this.wardenWakeRadius = 24;
 				this.genericBrainInterval = 2;
 				this.genericWakeRadius = 24;
+				this.genericStationaryTicks = 60;
+				this.genericStationaryInterval = 6;
 				this.optimizeGoalSelector = true;
 				this.enableGoalAiThrottling = true;
 				this.goalAiInterval = 4;
@@ -167,7 +181,9 @@ public class TungstenConfig {
 				this.hopperIdleCooldown = 4;
 				this.enableMinecartHopperOptimization = true;
 				this.minecartHopperIdleInterval = 3;
+				this.optimizeHardEntityCollisions = true;
 				this.enableEntityPushOptimization = true;
+				this.enableEarlyAbortPushLookup = true;
 				this.enableWaterMobPushThrottling = true;
 				this.maxEntityCollisionsPerTick = 8;
 				this.stationaryPushCheckInterval = 2;
@@ -186,6 +202,8 @@ public class TungstenConfig {
 				this.wardenWakeRadius = 24;
 				this.genericBrainInterval = 4;
 				this.genericWakeRadius = 24;
+				this.genericStationaryTicks = 40;
+				this.genericStationaryInterval = 12;
 				this.optimizeGoalSelector = true;
 				this.enableGoalAiThrottling = true;
 				this.goalAiInterval = 8;
@@ -195,7 +213,9 @@ public class TungstenConfig {
 				this.hopperIdleCooldown = 8;
 				this.enableMinecartHopperOptimization = true;
 				this.minecartHopperIdleInterval = 6;
+				this.optimizeHardEntityCollisions = true;
 				this.enableEntityPushOptimization = true;
+				this.enableEarlyAbortPushLookup = true;
 				this.enableWaterMobPushThrottling = true;
 				this.maxEntityCollisionsPerTick = 4;
 				this.stationaryPushCheckInterval = 4;

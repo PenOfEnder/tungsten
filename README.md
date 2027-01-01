@@ -26,6 +26,10 @@ Diseñado para convivir **sin conflictos** con **Sodium**, **Iris**, **C2ME**, *
    - En `LivingEntity.travelInAir()`, evita recalcular fricción/colisión completa en mobs inmóviles sobre suelo sólido (sin input de movimiento, en tierra, sin agua/lava/levitación/caída lenta/slime/miel).
    - En `OldMinecartBehavior.tick()`, espacia la física de vagonetas detenidas **fuera de rieles** sobre suelo sólido; la recolección de ítems en `MinecartHopper` sigue corriendo normalmente.
 
+- **Índice de colisiones sólidas (`hard_collisions`, incluido en `vanilla_safe`):** mantiene por `EntitySection` solo las entidades sólidas (barcos, shulkers, etc.) para eliminar el escaneo $O(n^2)$ de `getEntityCollisions()` y `ItemEntity.noEntityCollision()` en granjas densas (silverfish, slimes, armadillos, ítems).
+- **Aborto temprano en empuje (`early_abort_push`):** detiene el escaneo de `getPushableEntities()` en cuanto junta suficientes entidades para `maxEntityCramming`.
+- **Mobs Brain confinados (`genericStationaryTicks` / `genericStationaryInterval`):** regula mobs Brain quietos en cámaras de granja (armadillos, allays) igual que a los aldeanos.
+- **Fast-path de ítems quietos en suelo seco (`ItemEntityMixin`):** evita `Level.noCollision()` redundantes en ítems inmóviles fuera de agua/lava (sin tocar `mergeWithNeighbours` ni `tweakeroo`).
 - **GoalSelector Fast-Path (`goal_cache`, incluido en `vanilla_safe`):** salta `GoalSelector` vacíos (mobs que solo usan `Brain` como aldeanos y wardens) y cachea las metas activas en un arreglo plano.
 - **Throttling de IA clásica (`goal_throttle`):** espacia evaluaciones `GoalSelector` en mobs calmados y lejanos (ovejas, zombies, caballos, murciélagos, etc.), despertando al instante al recibir daño, tener objetivo, navegar o con jugadores cerca.
 - **Empuje calmado en agua (`water_mob_push`):** espacia `pushEntities()` en mobs calmados flotando en agua (p. ej. mob switches) sin jugadores cerca, manteniendo `maxEntityCramming`.
@@ -94,7 +98,7 @@ En JVM args para 4 GB de RAM en Java 25:
 ./gradlew build
 ```
 
-Salida: `build/libs/tungsten-1.3.0.jar`.
+Salida: `build/libs/tungsten-1.4.0.jar`.
 
 ## Requisitos
 

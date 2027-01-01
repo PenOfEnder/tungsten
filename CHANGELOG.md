@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Added **per-section hard-collidable entity index** (`hard_collisions`, 100% `vanilla_safe`, enabled in all presets): `EntitySectionMixin`, `LevelEntityGetterAdapterMixin`, and `EntityGetterMixin` track only entities overriding `canBeCollidedWith` (boats, shulkers, happy ghasts, modded solid entities), eliminating massive O(n²) `getEntityCollisions` and `ItemEntity.noEntityCollision` scans in dense farms (silverfish, slimes, armadillos, items).
+- Added **early-abort `Level.getPushableEntities()`** (`early_abort_push`, `LevelMixin`): stops iterating `EntitySectionStorage` once enough non-passenger pushable entities are found to satisfy `maxEntityCramming` and `maxEntityCollisionsPerTick`.
+- Extended **confined stationary Brain throttling** (`genericStationaryTicks=60`, `genericStationaryInterval=6` in `balanced`) in `BrainMixin` to generic Brain mobs (e.g., armadillos and allays in farm chambers).
+- Added **stationary dry-ground `ItemEntity` check fast-path** (`ItemEntityMixin`): skips redundant `Level.noCollision()` calls on completely still items resting on dry ground without altering item merging or water transport.
+- Exposed new toggles/sliders and counters in Sodium UI, translations (`en_us`, `es_mx`, `es_es`), `/tungsten status`, `/tungsten toggle`, and `/tungsten stats`.
+
 ## 1.3.0
 
 - Added `GoalSelectorMixin` (`goal_cache`, enabled in all presets including `vanilla_safe`): skips empty `GoalSelector` updates on Brain-only mobs (villagers, wardens) and caches active goals in a flat array for allocation-free iteration.

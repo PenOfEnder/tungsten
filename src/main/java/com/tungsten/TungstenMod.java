@@ -17,12 +17,14 @@ public class TungstenMod implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
 			TungstenCommand.register(dispatcher)
 		);
-		LOGGER.info("Tungsten initialized with preset '{}' (brainCache={}, brainThrottle={}, goalCache={}, goalThrottle={}, hopper={}, hopperEmptyFast={}, minecart={}, entityPush={}, waterMobPush={}, stationaryPhysics={})",
+		LOGGER.info("Tungsten initialized with preset '{}' (brainCache={}, brainThrottle={}, goalCache={}, goalThrottle={}, hardCollisions={}, earlyAbortPush={}, hopper={}, hopperEmptyFast={}, minecart={}, entityPush={}, waterMobPush={}, stationaryPhysics={})",
 			config.preset.id(),
 			config.optimizeBrainIteration,
 			config.enableBrainThrottling,
 			config.optimizeGoalSelector,
 			config.enableGoalAiThrottling,
+			config.optimizeHardEntityCollisions,
+			config.enableEarlyAbortPushLookup,
 			config.enableHopperOptimization,
 			config.optimizeHopperEmptyCheck,
 			config.enableMinecartHopperOptimization,

@@ -220,13 +220,32 @@ public abstract class BrainMixin<E extends LivingEntity> {
 		}
 
 		if (body instanceof Mob mob) {
+			int bx = mob.getBlockX();
+			int by = mob.getBlockY();
+			int bz = mob.getBlockZ();
+			if (bx == this.tungsten$lastBlockX && by == this.tungsten$lastBlockY && bz == this.tungsten$lastBlockZ) {
+				if (this.tungsten$stationaryTicks < 1000) {
+					this.tungsten$stationaryTicks++;
+				}
+			} else {
+				this.tungsten$lastBlockX = bx;
+				this.tungsten$lastBlockY = by;
+				this.tungsten$lastBlockZ = bz;
+				this.tungsten$stationaryTicks = 0;
+			}
+
+			if (mob.hurtTime > 0
+				|| mob.getTarget() != null
+				|| mob.getNavigation().isInProgress()) {
+				return 1;
+			}
+			if (cfg.genericStationaryInterval > 1 && this.tungsten$stationaryTicks >= cfg.genericStationaryTicks) {
+				return cfg.genericStationaryInterval;
+			}
 			if (cfg.genericBrainInterval <= 1) {
 				return 1;
 			}
-			if (mob.hurtTime > 0
-				|| mob.getTarget() != null
-				|| mob.getNavigation().isInProgress()
-				|| this.tungsten$isPlayerNearby(level, mob, gameTime, cfg.genericWakeRadius)) {
+			if (this.tungsten$isPlayerNearby(level, mob, gameTime, cfg.genericWakeRadius)) {
 				return 1;
 			}
 			return cfg.genericBrainInterval;

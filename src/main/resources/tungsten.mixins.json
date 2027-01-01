@@ -9,7 +9,12 @@
 		"HopperBlockEntityMixin",
 		"MinecartHopperMixin",
 		"LivingEntityMixin",
-		"OldMinecartBehaviorMixin"
+		"OldMinecartBehaviorMixin",
+		"EntitySectionMixin",
+		"LevelEntityGetterAdapterMixin",
+		"EntityGetterMixin",
+		"LevelMixin",
+		"ItemEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

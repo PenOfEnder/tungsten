@@ -16,8 +16,11 @@ public final class TungstenStats {
 	public static final LongAdder MINECART_SCANS_SKIPPED = new LongAdder();
 	public static final LongAdder ENTITY_PUSH_CHECKS_SKIPPED = new LongAdder();
 	public static final LongAdder ENTITY_DO_PUSH_CAPPED = new LongAdder();
+	public static final LongAdder HARD_COLLISION_FAST_LOOKUPS = new LongAdder();
+	public static final LongAdder PUSH_LOOKUP_EARLY_ABORTS = new LongAdder();
 	public static final LongAdder STATIONARY_MOB_TRAVEL_SKIPPED = new LongAdder();
 	public static final LongAdder STATIONARY_MINECART_PHYSICS_SKIPPED = new LongAdder();
+	public static final LongAdder STATIONARY_ITEM_CHECKS_SKIPPED = new LongAdder();
 
 	private TungstenStats() {
 	}
@@ -38,8 +41,11 @@ public final class TungstenStats {
 		MINECART_SCANS_SKIPPED.reset();
 		ENTITY_PUSH_CHECKS_SKIPPED.reset();
 		ENTITY_DO_PUSH_CAPPED.reset();
+		HARD_COLLISION_FAST_LOOKUPS.reset();
+		PUSH_LOOKUP_EARLY_ABORTS.reset();
 		STATIONARY_MOB_TRAVEL_SKIPPED.reset();
 		STATIONARY_MINECART_PHYSICS_SKIPPED.reset();
+		STATIONARY_ITEM_CHECKS_SKIPPED.reset();
 		startTimeMillis = System.currentTimeMillis();
 	}
 }
